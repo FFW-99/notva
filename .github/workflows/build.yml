@@ -1,1 +1,31 @@
+name: Build mod
 
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 7.6.4
+
+      - name: Put Android d8 on PATH
+        run: echo "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)" >> $GITHUB_PATH
+
+      - name: Build
+        run: gradle deploy
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notva
+          path: build/libs/notva.jar
