@@ -1,1 +1,19 @@
+package notva;
 
+import arc.util.Log;
+import mindustry.mod.Mod;
+import notva.content.NotvaItems;
+import notva.content.NotvaPlanets;
+
+public class NotvaMod extends Mod {
+
+    public NotvaMod() {
+        Log.info("Notva mod loaded.");
+    }
+
+    @Override
+    public void loadContent() {
+        NotvaItems.load();
+        NotvaPlanets.load();
+    }
+}
