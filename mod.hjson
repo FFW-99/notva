@@ -1,1 +1,11 @@
+name: "notva"
+displayName: "Notva"
+author: "FFW"
+main: "notva.NotvaMod"
+version: "0.2"
+minGameVersion: 160
+description: "Ru: Новая планета, придуманная моим другом :) 
+Эта планета богата ресурсами, но вам придётся постараться, чтобы их добыть.
 
+Eng: A new planet, invented by my friend :)
+This planet is rich in resources, but you will have to work hard to get them."
