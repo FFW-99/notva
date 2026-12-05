@@ -1,0 +1,137 @@
+package notva.world;
+
+import arc.graphics.Color;
+import arc.math.Mathf;
+import arc.math.Rand;
+import arc.math.geom.Vec3;
+import arc.util.noise.Simplex;
+import mindustry.content.Blocks;
+import mindustry.content.Weathers;
+import mindustry.game.Rules;
+import mindustry.game.Schematics;
+import mindustry.game.Waves;
+import mindustry.maps.generators.PlanetGenerator;
+import mindustry.type.Sector;
+import mindustry.type.Weather.WeatherEntry;
+import notva.content.NotvaBlocks;
+
+import static mindustry.Vars.state;
+
+public class NotvaPlanetGenerator extends PlanetGenerator {
+    static final Color deepColor = Color.valueOf("17406f");
+    static final Color shallowColor = Color.valueOf("2f7dc0");
+    static final Color rockColor = Color.valueOf("8d8a80");
+    static final Color iceColor = Color.valueOf("e8f4fb");
+
+    // Sectors with id below this get real rocky islands; later ones only a small landing platform.
+    static final int earlySectors = 24;
+    // How close to a pole (0 = equator, 1 = pole) the ice starts.
+    static final float polarStart = 0.6f;
+
+    {
+        baseSeed = 7;
+    }
+
+    @Override
+    public float getHeight(Vec3 position) {
+        return 0f;
+    }
+
+    float polar(Vec3 p) {
+        return Math.abs(p.y) / Math.max(p.len(), 0.0001f);
+    }
+
+    float iceAmount(Vec3 p) {
+        float wobble = (Simplex.noise3d(seed + 5, 3, 0.5, 6, p.x, p.y, p.z) - 0.5f) * 0.5f;
+        return Mathf.clamp((polar(p) - polarStart) / 0.15f + wobble);
+    }
+
+    boolean isFrozen(Sector sector) {
+        return polar(sector.tile.v) > 0.68f;
+    }
+
+    @Override
+    public void getColor(Vec3 position, Color out) {
+        float n = Simplex.noise3d(seed, 5, 0.6, 2.2, position.x, position.y, position.z);
+        out.set(deepColor).lerp(shallowColor, Mathf.clamp((n - 0.35f) * 2.2f));
+        if (n > 0.68f) out.lerp(rockColor, Mathf.clamp((n - 0.68f) * 6f));
+        out.lerp(iceColor, iceAmount(position));
+        out.a = 1f;
+    }
+
+    @Override
+    public float getSizeScl() {
+        return 2000;
+    }
+
+    @Override
+    public void addWeather(Sector sector, Rules rules) {
+        rules.weather.clear();
+        WeatherEntry entry = new WeatherEntry(isFrozen(sector) ? Weathers.snow : Weathers.rain);
+        entry.always = true;
+        rules.weather.add(entry);
+    }
+
+    @Override
+    public void genTile(Vec3 position, TileGen tile) {
+        tile.floor = Blocks.deepwater;
+    }
+
+    @Override
+    protected void generate() {
+        int cx = width / 2, cy = height / 2;
+        boolean early = sector.id < earlySectors;
+        boolean frozen = isFrozen(sector);
+        float landR = early ? 30f : 8f;
+        float zOff = sector.id * 13f;
+
+        pass((x, y) -> {
+            // Landing island around the core, with a wobbly shore.
+            float d = Mathf.dst(x, y, cx, cy);
+            float wobble = (Simplex.noise3d(seed + 1, 3, 0.5, 1.0 / 14.0, x, y, zOff) - 0.5f) * 14f;
+            float h = (landR - (d + wobble)) / landR;
+
+            // More islands further away, only in early sectors.
+            if (early) {
+                float v = Simplex.noise3d(seed + 2, 6, 0.55, 1.0 / 55.0, x, y, zOff);
+                h = Math.max(h, (v - 0.58f) * 3f);
+            }
+
+            if (h > 0.5f) floor = Blocks.stone;
+            else if (h > 0.18f) floor = Blocks.sand;
+            else if (h > 0f) floor = Blocks.sandWater;
+            else if (h > -0.18f) floor = Blocks.water;
+            else floor = Blocks.deepwater;
+
+            // Ores only on dry land.
+            if (h > 0.18f) {
+                if (Simplex.noise3d(seed + 3, 3, 0.6, 1.0 / 9.0, x, y, zOff) > 0.66f) {
+                    overlay = NotvaBlocks.oreIron;
+                } else if (Simplex.noise3d(seed + 4, 3, 0.6, 1.0 / 9.0, x, y, zOff + 50f) > 0.68f) {
+                    overlay = NotvaBlocks.oreNickel;
+                }
+            }
+
+            // Poles: frozen water and snowy islands.
+            if (frozen) {
+                if (floor == Blocks.deepwater || floor == Blocks.water || floor == Blocks.sandWater) floor = Blocks.ice;
+                else if (floor == Blocks.sand) floor = Blocks.snow;
+                else floor = Blocks.iceSnow;
+            }
+
+            // Enemy ship spawn on the right side of the map.
+            if (x == width - 24 && y == cy) {
+                floor = frozen ? Blocks.ice : Blocks.deepwater;
+                overlay = Blocks.spawn;
+            }
+        });
+
+        Schematics.placeLaunchLoadout(cx, cy);
+
+        state.rules.waves = true;
+        state.rules.env = sector.planet.defaultEnv;
+        state.rules.waveSpacing = 60f * 60f * 2f;
+        // Naval waves only: the enemy attacks with ships.
+        state.rules.spawns = Waves.generate(0.35f, new Rand(sector.id), false, false, true);
+    }
+          }
