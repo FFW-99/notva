@@ -13,12 +13,10 @@ import mindustry.game.Waves;
 import mindustry.maps.generators.PlanetGenerator;
 import mindustry.type.Sector;
 import mindustry.type.Weather.WeatherEntry;
-import mindustry.world.Tile;
 import mindustry.world.TileGen;
 import notva.content.NotvaBlocks;
 
 import static mindustry.Vars.state;
-import static mindustry.Vars.world;
 
 public class NotvaPlanetGenerator extends PlanetGenerator {
     static final Color deepColor = Color.valueOf("17406f");
@@ -30,8 +28,12 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
     static final int earlySectors = 24;
     // How close to a pole (0 = equator, 1 = pole) the ice starts.
     static final float polarStart = 0.6f;
-    // The landing bridge is a square of platformPieces x platformPieces pieces (3x3 tiles each), the core stands in the middle one.
-    static final int platformPieces = 3;
+    // Half-size of the metal landing pad under the core in sectors without an island (9x9 tiles).
+    static final int padRadius = 4;
+    // No islands closer to the map edge than this share of the map size.
+    static final float edgeMargin = 0.25f;
+    // Higher value = fewer islands away from the start island.
+    static final float islandThreshold = 0.64f;
     // Higher value = fewer seabed ore patches.
     static final float shoalThreshold = 0.70f;
     // Floor under seabed ore: deep water, the deep-water laser drill can stand on it.
@@ -101,8 +103,12 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
                 float d = Mathf.dst(x, y, cx, cy);
                 float wobble = (Simplex.noise3d(seed + 1, 3, 0.5, 1.0 / 14.0, x, y, zOff) - 0.5f) * 14f;
                 h = (landR - (d + wobble)) / landR;
-                float v = Simplex.noise3d(seed + 2, 6, 0.55, 1.0 / 55.0, x, y, zOff);
-                h = Math.max(h, (v - 0.58f) * 3f);
+                // Extra islands only away from the map edges.
+                int edge = Math.min(Math.min(x, y), Math.min(width - 1 - x, height - 1 - y));
+                if (edge > Math.min(width, height) * edgeMargin) {
+                    float v = Simplex.noise3d(seed + 2, 6, 0.55, 1.0 / 55.0, x, y, zOff);
+                    h = Math.max(h, (v - islandThreshold) * 3f);
+                }
             }
 
             if (h > 0.5f) floor = Blocks.stone;
@@ -139,8 +145,8 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
                 if (x >= cx - 6 && x <= cx - 5 && y >= cy + 3 && y <= cy + 4) ore = Blocks.oreCoal;
             }
 
-            // Sectors without an island: the core stands on a small metal pad.
-            if (!early && Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1) {
+            // Sectors without an island: the core stands on a metal pad.
+            if (!early && Math.abs(x - cx) <= padRadius && Math.abs(y - cy) <= padRadius) {
                 floor = Blocks.metalFloor;
                 ore = Blocks.air;
             }
@@ -151,18 +157,6 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
                 ore = Blocks.spawn;
             }
         });
-
-        // Sectors without an island: bridge pieces (3x3 each) appear around the core automatically.
-        if (!early) {
-            int r = platformPieces / 2;
-            for (int i = -r; i <= r; i++) {
-                for (int j = -r; j <= r; j++) {
-                    if (i == 0 && j == 0) continue; // the core stands here
-                    Tile t = world.tile(cx + i * 3, cy + j * 3);
-                    if (t != null) t.setBlock(NotvaBlocks.bridge, state.rules.defaultTeam);
-                }
-            }
-        }
 
         Schematics.placeLaunchLoadout(cx, cy);
 
