@@ -31,6 +31,7 @@ public class DeepDrill extends Drill {
     @Override
     public void load() {
         super.load();
+        if (Core.atlas.has(name)) return; // own sprites exist
         region = Core.atlas.find(donor);
         rotatorRegion = Core.atlas.find(donor + "-rotator");
         topRegion = Core.atlas.find(donor + "-top");
@@ -40,12 +41,12 @@ public class DeepDrill extends Drill {
     @Override
     public void loadIcon() {
         super.loadIcon();
-        fullIcon = uiIcon = Core.atlas.find(donor);
+        if (!Core.atlas.has(name)) fullIcon = uiIcon = Core.atlas.find(donor);
     }
 
     @Override
     public void createIcons(MultiPacker packer) {
-        // No own sprites yet.
+        if (packer.has(name)) super.createIcons(packer);
     }
 
     public class DeepDrillBuild extends DrillBuild {
