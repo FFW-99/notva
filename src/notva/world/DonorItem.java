@@ -16,6 +16,7 @@ public class DonorItem extends Item {
     @Override
     public void loadIcon() {
         super.loadIcon();
-        fullIcon = uiIcon = Core.atlas.find(donor);
+        // Own sprite (sprites/<name>.png) wins over the borrowed one.
+        if (!Core.atlas.has(name)) fullIcon = uiIcon = Core.atlas.find(donor);
     }
 }
