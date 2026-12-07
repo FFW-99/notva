@@ -1,18 +1,21 @@
 package notva.world;
 
 import arc.Core;
-import arc.graphics.g2d.Draw;
-import arc.graphics.g2d.TextureRegion;
-import mindustry.gen.Building;
+import arc.struct.Seq;
+import mindustry.content.Blocks;
+import mindustry.game.Team;
+import mindustry.gen.Unit;
 import mindustry.graphics.MultiPacker;
 import mindustry.world.Block;
+import mindustry.world.Tile;
+import mindustry.world.blocks.environment.Floor;
 
-import static mindustry.Vars.tilesize;
-
-/** A 3x3 bridge platform that can be placed on any tile, including deep water. */
+/**
+ * Bridge: can be built only over water. When it is finished the water under it
+ * turns into a metal floor and the bridge block disappears, so anything can be built on top.
+ */
 public class BridgePlatform extends Block {
     static final String donor = "metal-floor";
-    TextureRegion floorRegion;
 
     public BridgePlatform(String name) {
         super(name);
@@ -21,34 +24,50 @@ public class BridgePlatform extends Block {
         floating = true;
         placeableLiquid = true;
         update = false;
-        buildType = BridgeBuild::new;
+        rebuildable = false;
     }
 
     @Override
     public void load() {
         super.load();
-        floorRegion = Core.atlas.find(donor);
-        region = floorRegion;
+        if (!Core.atlas.has(name)) region = Core.atlas.find(donor);
     }
 
     @Override
     public void loadIcon() {
         super.loadIcon();
-        fullIcon = uiIcon = Core.atlas.find(donor);
+        if (!Core.atlas.has(name)) fullIcon = uiIcon = Core.atlas.find(donor);
     }
 
     @Override
     public void createIcons(MultiPacker packer) {
-        // No own sprites yet.
+        if (packer.has(name)) super.createIcons(packer);
     }
 
-    public class BridgeBuild extends Building {
-        @Override
-        public void draw() {
-            for (int i = -1; i <= 1; i++) {
-                for (int j = -1; j <= 1; j++) {
-                    Draw.rect(floorRegion, x + i * tilesize, y + j * tilesize);
-                }
+    /** Placement is allowed only if at least one tile under the bridge is water. */
+    @Override
+    public boolean canPlaceOn(Tile tile, Team team, int rotation) {
+        Seq<Tile> tiles = new Seq<>();
+        tile.getLinkedTilesAs(this, tiles);
+        for (Tile t : tiles) {
+            if (t.floor().isLiquid) return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void placeEnded(Tile tile, Unit builder, int rotation, Object config) {
+        Seq<Tile> tiles = new Seq<>();
+        tile.getLinkedTilesAs(this, tiles);
+
+        // Remove the bridge block itself first, the floor stays.
+        tile.setAir();
+
+        Floor metal = (Floor) Blocks.metalFloor;
+        for (Tile t : tiles) {
+            if (t.floor().isLiquid) {
+                t.setFloor(metal);
+                t.setOverlay(Blocks.air);
             }
         }
     }
