@@ -5,6 +5,7 @@ import mindustry.mod.Mod;
 import notva.content.NotvaBlocks;
 import notva.content.NotvaItems;
 import notva.content.NotvaPlanets;
+import notva.content.NotvaTechTree;
 
 public class NotvaMod extends Mod {
 
@@ -17,5 +18,6 @@ public class NotvaMod extends Mod {
         NotvaItems.load();
         NotvaBlocks.load();
         NotvaPlanets.load();
+        NotvaTechTree.load();
     }
 }
