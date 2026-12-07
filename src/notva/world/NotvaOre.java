@@ -17,6 +17,8 @@ public class NotvaOre extends OreBlock {
     @Override
     public void load() {
         super.load();
+        // Own sprites (ore-xxx1..3) win over the borrowed ones.
+        if (Core.atlas.has(name + "1")) return;
         for (int i = 0; i < variantRegions.length; i++) {
             variantRegions[i] = Core.atlas.find(spriteName + (i + 1));
         }
@@ -25,6 +27,6 @@ public class NotvaOre extends OreBlock {
 
     @Override
     public void createIcons(MultiPacker packer) {
-        // No own sprites yet.
+        if (packer.has(name + "1")) super.createIcons(packer);
     }
 }
