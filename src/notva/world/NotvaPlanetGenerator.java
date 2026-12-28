@@ -72,6 +72,17 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
         out.a = 1f;
     }
 
+    /** In dev mode every sector can be selected and entered. */
+    @Override
+    public boolean allowLanding(Sector sector) {
+        return notva.NotvaMod.DEV_OPEN || super.allowLanding(sector);
+    }
+
+    @Override
+    public boolean allowAcceleratorLanding(Sector sector) {
+        return notva.NotvaMod.DEV_OPEN || super.allowAcceleratorLanding(sector);
+    }
+
     /** Every Notva sector map is 800x800 tiles (the maximum). */
     @Override
     public int getSectorSize(Sector sector) {
