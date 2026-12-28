@@ -28,6 +28,8 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
     static final int earlySectors = 24;
     // How close to a pole (0 = equator, 1 = pole) the ice starts.
     static final float polarStart = 0.6f;
+    // Map size in tiles (width and height).
+    static final int mapSize = 800;
     // Half-size of the metal landing pad under the core in sectors without an island (9x9 tiles).
     static final int padRadius = 4;
     // No islands closer to the map edge than this share of the map size.
@@ -68,6 +70,12 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
         if (n > 0.68f) out.lerp(rockColor, Mathf.clamp((n - 0.68f) * 6f));
         out.lerp(iceColor, iceAmount(position));
         out.a = 1f;
+    }
+
+    /** Every Notva sector map is 800x800 tiles (the maximum). */
+    @Override
+    public int getSectorSize(Sector sector) {
+        return mapSize;
     }
 
     @Override

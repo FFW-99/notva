@@ -25,6 +25,9 @@ public class NotvaGuard {
     /** Seconds before annihilation. */
     public static final float graceSeconds = 15f;
 
+    /** From this distance to the core (in tiles) and farther the warning and the countdown start. */
+    public static final float maxTiles = 400f;
+
     static final ObjectFloatMap<Player> timers = new ObjectFloatMap<>();
     static float announceTimer;
     static UnitType[] vanillaUnits;
@@ -52,7 +55,7 @@ public class NotvaGuard {
 
     /** Allowed distance from the core, in tiles. */
     static float maxDistance() {
-        return Math.max(40f, Math.min(world.width(), world.height()) * 0.22f);
+        return maxTiles;
     }
 
     static boolean tooFar(Player p) {
