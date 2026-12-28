@@ -27,6 +27,7 @@ public class NotvaMod extends Mod {
         if (DEV_OPEN) {
             Events.on(ClientLoadEvent.class, e -> {
                 PlanetDialog.debugSelect = true;
+                PlanetDialog.debugShowNumbers = true; // sector numbers on the globe: the start sector is number 10
                 unlockAll(NotvaPlanets.notva.techTree);
             });
         }
