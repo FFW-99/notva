@@ -14,7 +14,11 @@ public class NotvaTechTree {
                 node(NotvaItems.nickel, () -> {
                     node(NotvaItems.monel);
                     node(NotvaItems.invar);
+                    node(NotvaItems.cobalt);
                 });
+                node(NotvaItems.manganese);
+                node(NotvaItems.copper);
+                node(NotvaItems.salt);
             });
 
             // Our own blocks: the deep-water laser drill and the 3x3 bridge.
