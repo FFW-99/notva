@@ -11,41 +11,42 @@ import mindustry.graphics.Pal;
 import mindustry.type.UnitType;
 import mindustry.type.Weapon;
 
-/** Core unit of Notva: flies like alpha but shoots laser beams. Borrows the alpha sprites until we draw our own. */
+/** Core unit of Notva (tier 1-3, like alpha/beta/gamma): flies and shoots laser beams. Borrows the vanilla sprites until we draw our own. */
 public class LaserDrone extends UnitType {
-    static final String donor = "alpha";
+    final String donor;
 
-    public LaserDrone(String name) {
+    public LaserDrone(String name, int tier) {
         super(name);
+        donor = tier == 1 ? "alpha" : tier == 2 ? "beta" : "gamma";
         constructor = UnitEntity::create;
         isEnemy = false;
         lowAltitude = true;
         flying = true;
         targetBuildingsMobile = false;
-        mineSpeed = 6.5f;
-        mineTier = 1;
-        buildSpeed = 0.5f;
+        mineSpeed = 6.5f + (tier - 1) * 0.75f;
+        mineTier = tier == 3 ? 2 : 1;
+        buildSpeed = 0.5f * tier - (tier == 3 ? 0.5f : 0f);
         drag = 0.05f;
-        speed = 3f;
-        rotateSpeed = 15f;
+        speed = 3f + (tier - 1) * 0.28f;
+        rotateSpeed = 15f + (tier - 1) * 2f;
         accel = 0.1f;
         fogRadius = 0f;
-        itemCapacity = 30;
-        health = 170f;
+        itemCapacity = tier == 1 ? 30 : tier == 2 ? 50 : 70;
+        health = tier == 1 ? 170f : tier == 2 ? 260f : 380f;
         engineOffset = 6f;
-        hitSize = 8f;
+        hitSize = 8f + (tier - 1) * 1.5f;
         alwaysUnlocked = true;
 
         weapons.add(new Weapon("small-basic-weapon") {{
-            reload = 38f;
+            reload = tier == 1 ? 38f : tier == 2 ? 30f : 24f;
             x = 2.75f;
             y = 1f;
             top = false;
             shootSound = Sounds.shootAlpha;
 
-            bullet = new LaserBulletType(18f) {{
-                length = 110f;
-                width = 9f;
+            bullet = new LaserBulletType(tier == 1 ? 18f : tier == 2 ? 28f : 40f) {{
+                length = 110f + (tier - 1) * 25f;
+                width = 9f + (tier - 1) * 2f;
                 colors = new Color[]{Color.valueOf("7fe3ff").a(0.4f), Color.valueOf("7fe3ff"), Color.white};
                 buildingDamageMultiplier = 0.25f;
                 hitEffect = Fx.hitLaserBlast;

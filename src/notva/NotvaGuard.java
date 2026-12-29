@@ -32,19 +32,20 @@ public class NotvaGuard {
 
     static final ObjectFloatMap<Player> timers = new ObjectFloatMap<>();
     static float announceTimer;
-    static UnitType[] vanillaUnits;
+    static UnitType[] vanillaUnits, notvaUnits;
     static CoreBlock[] cores;
 
     public static void init() {
         cores = new CoreBlock[]{(CoreBlock) Blocks.coreShard, (CoreBlock) Blocks.coreFoundation, (CoreBlock) Blocks.coreNucleus};
         vanillaUnits = new UnitType[cores.length];
+        notvaUnits = new UnitType[]{NotvaUnits.laserDrone, NotvaUnits.laserDrone2, NotvaUnits.laserDrone3};
         for (int i = 0; i < cores.length; i++) vanillaUnits[i] = cores[i].unitType;
 
         Events.on(WorldLoadEvent.class, e -> {
             timers.clear();
             boolean notva = isNotva();
             for (int i = 0; i < cores.length; i++) {
-                cores[i].unitType = notva ? NotvaUnits.laserDrone : vanillaUnits[i];
+                cores[i].unitType = notva ? notvaUnits[i] : vanillaUnits[i];
             }
         });
 
