@@ -39,20 +39,7 @@ public class NotvaMod extends Mod {
 
         if (DEV_OPEN) {
             Events.on(ClientLoadEvent.class, e -> {
-                PlanetDialog.debugShowNumbers = true; // sector numbers on the globe: the start sector is number 10
                 unlockAll(NotvaPlanets.notva.techTree);
-            });
-
-            // Dev: any Notva sector you select can be entered directly (it becomes the "start" sector for the planet dialog).
-            // Other planets stay locked as in vanilla.
-            Events.run(Trigger.update, () -> {
-                if (ui == null || ui.planet == null) return;
-                if (!ui.planet.isShown()) {
-                    NotvaPlanets.notva.startSector = START_SECTOR;
-                    return;
-                }
-                Sector s = ui.planet.selected;
-                if (s != null && s.planet == NotvaPlanets.notva && !s.hasBase()) NotvaPlanets.notva.startSector = s.id;
             });
         }
     }
