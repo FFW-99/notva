@@ -2,7 +2,7 @@ name: "notva"
 displayName: "Notv-Alpha"
 author: "FFW"
 main: "notva.NotvaMod"
-version: "0.3"
+version: "0.4"
 minGameVersion: 160
 description: "Ru: Новая планета, придуманная моим другом :) 
 Эта планета богата ресурсами, но вам придётся постараться, чтобы их добыть.
