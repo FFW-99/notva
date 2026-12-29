@@ -41,6 +41,19 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
         baseSeed = 7;
     }
 
+    /** Only the named sectors can be entered (add the numbers of new named sectors here). Numbered sectors are closed. */
+    public static final int[] namedSectors = {10};
+
+    public static boolean isNamed(Sector sector) {
+        for (int id : namedSectors) if (id == sector.id) return true;
+        return false;
+    }
+
+    @Override
+    public boolean allowLanding(Sector sector) {
+        return isNamed(sector) && super.allowLanding(sector);
+    }
+
     @Override
     public float getHeight(Vec3 position) {
         return 0f;
