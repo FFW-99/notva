@@ -94,20 +94,28 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
 
     // Fixed layout (no randomness): every sector looks the same. Offsets are in tiles from the map center.
     // Island circles: {dx, dy, radius}. The first group is the start island, the rest are small fixed islands.
-    static final int[][] startIsland = {{0, 0, 24}, {13, 7, 15}, {-14, -8, 14}, {4, -17, 11}, {-6, 14, 12}};
-    static final int[][] smallIslands = {{95, 40, 14}, {-120, -70, 12}, {60, -140, 15}};
+    static final int[][] startIsland = {{0, 0, 22}, {16, 8, 13}, {-17, -9, 12}, {5, -20, 10}, {-8, 17, 11}, {26, -6, 7}};
+    static final int[][] smallIslands = {{62, 30, 12}, {-70, -38, 11}, {34, -70, 13}};
     // Seabed ore patches: {dx, dy, radius, 0 = nickel / 1 = iron}.
     static final int[][] seabedOre = {
-        {70, -10, 8, 0}, {-90, 60, 9, 0}, {10, -100, 9, 0}, {160, 110, 10, 0}, {-150, -120, 10, 0},
-        {-60, -70, 7, 1}, {120, -50, 8, 1}, {-30, 110, 8, 1}, {200, -20, 9, 1}, {-200, 60, 9, 1}
+        // close to the start island (a bridge or conveyor of 40 tiles reaches the core)
+        {-44, 22, 5, 1}, {46, -24, 5, 0}, {30, 44, 5, 1}, {-36, -40, 5, 0},
+        // farther away
+        {90, -10, 7, 0}, {-95, 50, 8, 0}, {-60, -80, 7, 1}, {110, -60, 7, 1}, {-30, 100, 7, 1}, {10, -105, 8, 0}
     };
     // Coal patches on land: {dx, dy, width, height}.
-    static final int[][] coalPatches = {{12, 6, 3, 3}, {-14, -10, 3, 3}, {-6, 3, 2, 2}, {95, 40, 2, 2}, {-120, -70, 2, 2}, {60, -140, 2, 2}};
+    static final int[][] coalPatches = {{14, 6, 3, 3}, {-16, -10, 3, 3}, {-6, 3, 2, 2}, {62, 30, 2, 2}, {-70, -38, 2, 2}, {34, -70, 2, 2}};
+
+    // Fixed noise (same on every map) that makes the shapes uneven instead of round.
+    static float wobble(int x, int y, double scale, int salt) {
+        return Simplex.noise3d(1234 + salt, 3, 0.5, scale, x, y, 0f) - 0.5f;
+    }
 
     static float islandHeight(int[][] circles, int x, int y, int cx, int cy) {
         float h = -1f;
+        float w = wobble(x, y, 1.0 / 9.0, 1);
         for (int[] c : circles) {
-            float d = Mathf.dst(x, y, cx + c[0], cy + c[1]);
+            float d = Mathf.dst(x, y, cx + c[0], cy + c[1]) + w * c[2] * 1.3f;
             h = Math.max(h, (c[2] - d) / c[2]);
         }
         return h;
@@ -142,7 +150,7 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
             // Everything else lies on the seabed: nickel and iron in fixed patches.
             if (floor == Blocks.deepwater) {
                 for (int[] c : seabedOre) {
-                    if (Mathf.dst(x, y, cx + c[0], cy + c[1]) <= c[2]) {
+                    if (Mathf.dst(x, y, cx + c[0], cy + c[1]) + wobble(x, y, 1.0 / 5.0, 2) * c[2] * 1.2f <= c[2]) {
                         floor = seabedFloor;
                         ore = c[3] == 1 ? NotvaBlocks.oreIron : NotvaBlocks.oreNickel;
                     }
