@@ -77,6 +77,8 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
 
     @Override
     public boolean allowLanding(Sector sector) {
+        // In development the test sector can be entered at once, without capturing anything.
+        if (NotvaMod.DEV_OPEN && isTest(sector)) return true;
         return isNamed(sector) && super.allowLanding(sector);
     }
 

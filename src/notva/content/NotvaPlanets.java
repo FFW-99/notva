@@ -15,8 +15,11 @@ import mindustry.graphics.g3d.MultiMesh;
 import mindustry.graphics.g3d.PlanetParams;
 import mindustry.type.Planet;
 import mindustry.type.Sector;
+import notva.NotvaMod;
 import mindustry.world.meta.Env;
 import notva.world.NotvaPlanetGenerator;
+
+import static mindustry.Vars.ui;
 
 public class NotvaPlanets {
     public static Planet notva;
@@ -24,6 +27,16 @@ public class NotvaPlanets {
     public static void load() {
         // Grid size 2 = 92 sectors (69 numbered + 23 story), same size as Erekir.
         notva = new Planet("notva", Planets.sun, 1f, 2) {
+            // In development the test sector counts as a start sector while you look at it, so you can land on it directly.
+            @Override
+            public Sector getStartSector() {
+                if (NotvaMod.DEV_OPEN && ui != null && ui.planet != null && ui.planet.isShown()) {
+                    Sector s = ui.planet.selected != null ? ui.planet.selected : ui.planet.hovered;
+                    if (s != null && s.planet == this && NotvaPlanetGenerator.isTest(s)) return s;
+                }
+                return super.getStartSector();
+            }
+
             // Sectors that can be entered glow white like unlocked sectors on other planets; all others stay dark.
             @Override
             public void renderSectors(VertexBatch3D batch, Camera3D cam, PlanetParams params) {
