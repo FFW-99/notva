@@ -25,8 +25,10 @@ public class NotvaGuard {
     /** Seconds before annihilation. */
     public static final float graceSeconds = 15f;
 
-    /** From this distance to the core (in tiles) and farther the warning and the countdown start. */
-    public static final float maxTiles = 200f;
+    /** Search limit for the map edge, in tiles. */
+    public static final float maxTiles = 400f;
+    /** Share of the way from the core to the map edge after which the warning starts. */
+    public static final float zoneShare = 0.5f;
 
     static final ObjectFloatMap<Player> timers = new ObjectFloatMap<>();
     static float announceTimer;
@@ -53,17 +55,29 @@ public class NotvaGuard {
         return state.isGame() && state.rules.sector != null && state.rules.sector.planet == NotvaPlanets.notva;
     }
 
-    /** Allowed distance from the core, in tiles. */
-    static float maxDistance() {
-        return maxTiles;
+    /** Distance (in tiles) from the core to the dark map edge in the direction of the unit. */
+    static float edgeDistance(float cx, float cy, float dx, float dy) {
+        float len = (float) Math.sqrt(dx * dx + dy * dy);
+        if (len < 0.001f) return maxTiles * 2f;
+        dx /= len;
+        dy /= len;
+        for (float d = 0f; d < maxTiles * 2f; d += 4f) {
+            int tx = (int) (cx + dx * d), ty = (int) (cy + dy * d);
+            if (!world.tiles.in(tx, ty) || world.getDarkness(tx, ty) > 0.5f) return d;
+        }
+        return maxTiles * 2f;
     }
 
+    /** True if the player went farther than half of the way from the core to the dark map edge. */
     static boolean tooFar(Player p) {
         Unit u = p.unit();
         if (u == null || u.dead() || p.dead()) return false;
         CoreBlock.CoreBuild core = p.closestCore();
         if (core == null) return false;
-        return u.dst(core) > maxDistance() * tilesize;
+        float cx = core.tile.x, cy = core.tile.y;
+        float dx = u.x / tilesize - cx, dy = u.y / tilesize - cy;
+        float dist = (float) Math.sqrt(dx * dx + dy * dy);
+        return dist > edgeDistance(cx, cy, dx, dy) * zoneShare;
     }
 
     static void update() {
