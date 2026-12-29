@@ -26,7 +26,7 @@ public class NotvaGuard {
     public static final float graceSeconds = 15f;
 
     /** From this distance to the core (in tiles) and farther the warning and the countdown start. */
-    public static final float maxTiles = 400f;
+    public static final float maxTiles = 200f;
 
     static final ObjectFloatMap<Player> timers = new ObjectFloatMap<>();
     static float announceTimer;

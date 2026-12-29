@@ -35,7 +35,7 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
     // No islands closer to the map edge than this share of the map size.
     static final float edgeMargin = 0.25f;
     // Higher value = fewer islands away from the start island.
-    static final float islandThreshold = 0.64f;
+    static final float islandThreshold = 0.75f;
     // Higher value = fewer seabed ore patches.
     static final float shoalThreshold = 0.70f;
     // Floor under seabed ore: deep water, the deep-water laser drill can stand on it.
