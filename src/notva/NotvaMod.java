@@ -12,6 +12,7 @@ import mindustry.ui.dialogs.PlanetDialog;
 import notva.content.NotvaBlocks;
 import notva.content.NotvaItems;
 import notva.content.NotvaPlanets;
+import notva.world.NotvaPlanetGenerator;
 import notva.content.NotvaTechTree;
 import notva.content.NotvaUnits;
 
@@ -35,6 +36,7 @@ public class NotvaMod extends Mod {
         Events.on(ClientLoadEvent.class, e -> {
             Sector start = NotvaPlanets.notva.sectors.get(START_SECTOR);
             start.info.name = Core.bundle.get("notva.sector.start");
+            NotvaPlanets.notva.sectors.get(NotvaPlanetGenerator.testSectorId()).info.name = Core.bundle.get("notva.sector.test");
         });
 
         if (DEV_OPEN) {

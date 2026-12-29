@@ -60,7 +60,10 @@ public class LaserDrone extends UnitType {
     @Override
     public void load() {
         super.load();
-        if (Core.atlas.has(name)) return; // own sprites exist
+        if (Core.atlas.has(name)) { // own sprites exist
+            if (!Core.atlas.has(name + "-cell")) cellRegion = Core.atlas.find("clear");
+            return;
+        }
         region = previewRegion = Core.atlas.find(donor);
         cellRegion = Core.atlas.find(donor + "-cell");
         outlineRegion = Core.atlas.find(donor + "-outline", region);

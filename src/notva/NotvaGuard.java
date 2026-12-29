@@ -30,6 +30,9 @@ public class NotvaGuard {
     /** Share of the way from the core to the map edge after which the warning starts. */
     public static final float zoneShare = 0.5f;
 
+    /** Set by the test sector generator: spawn all core units once after the world has loaded. */
+    public static boolean pendingTestUnits;
+
     static final ObjectFloatMap<Player> timers = new ObjectFloatMap<>();
     static float announceTimer;
     static UnitType[] vanillaUnits, notvaUnits;
@@ -47,9 +50,25 @@ public class NotvaGuard {
             for (int i = 0; i < cores.length; i++) {
                 cores[i].unitType = notva ? notvaUnits[i] : vanillaUnits[i];
             }
+
+            if (pendingTestUnits) {
+                pendingTestUnits = false;
+                if (notva && !net.client()) spawnTestUnits();
+            }
         });
 
         Events.run(Trigger.update, NotvaGuard::update);
+    }
+
+    /** Two of every core unit around the core of the test sector. */
+    static void spawnTestUnits() {
+        CoreBlock.CoreBuild core = state.rules.defaultTeam.core();
+        if (core == null) return;
+        for (int i = 0; i < notvaUnits.length; i++) {
+            for (int k = 0; k < 2; k++) {
+                notvaUnits[i].spawn(state.rules.defaultTeam, core.x + (i * 2 + k - 2.5f) * 20f, core.y - 60f);
+            }
+        }
     }
 
     static boolean isNotva() {

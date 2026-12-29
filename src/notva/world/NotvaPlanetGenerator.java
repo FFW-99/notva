@@ -9,6 +9,13 @@ import mindustry.content.Blocks;
 import mindustry.content.Weathers;
 import mindustry.game.Rules;
 import mindustry.game.Schematics;
+import mindustry.game.Team;
+import mindustry.type.Item;
+import mindustry.world.Tile;
+import mindustry.world.blocks.storage.CoreBlock;
+import notva.NotvaGuard;
+import notva.NotvaMod;
+import notva.content.NotvaPlanets;
 import mindustry.game.Waves;
 import mindustry.maps.generators.PlanetGenerator;
 import mindustry.type.Sector;
@@ -16,6 +23,7 @@ import mindustry.type.Weather.WeatherEntry;
 import mindustry.world.TileGen;
 import notva.content.NotvaBlocks;
 
+import static mindustry.Vars.content;
 import static mindustry.Vars.state;
 
 public class NotvaPlanetGenerator extends PlanetGenerator {
@@ -44,7 +52,25 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
     /** Only the named sectors can be entered (add the numbers of new named sectors here). Numbered sectors are closed. */
     public static final int[] namedSectors = {10};
 
+    static int testId = -1;
+
+    /** The test sector is the lowest-numbered neighbour of the start sector (open it from the start sector). */
+    public static int testSectorId() {
+        if (testId < 0) {
+            Sector start = NotvaPlanets.notva.sectors.get(NotvaMod.START_SECTOR);
+            int best = Integer.MAX_VALUE;
+            for (Sector s : start.near()) best = Math.min(best, s.id);
+            testId = best;
+        }
+        return testId;
+    }
+
+    public static boolean isTest(Sector sector) {
+        return sector.id == testSectorId();
+    }
+
     public static boolean isNamed(Sector sector) {
+        if (isTest(sector)) return true;
         for (int id : namedSectors) if (id == sector.id) return true;
         return false;
     }
@@ -148,6 +174,27 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
         return h;
     }
 
+    /** Everything the planet has, ready to try. When new content is added to the mod, add it here too. */
+    void buildTestBase(int cx, int cy) {
+        Team team = state.rules.defaultTeam;
+
+        // Big core (nucleus -> tier 3 core unit) full of every item.
+        Tile coreTile = tiles.getn(cx, cy);
+        coreTile.setBlock(Blocks.coreNucleus, team);
+        if (coreTile.build instanceof CoreBlock.CoreBuild core) {
+            for (Item item : content.items()) core.items.set(item, core.storageCapacity);
+        }
+
+        // A deep-water drill on the middle of every seabed ore patch.
+        for (int[] c : seabedOre) {
+            Tile t = tiles.get(cx + c[0], cy + c[1]);
+            if (t != null) t.setBlock(NotvaBlocks.deepDrill, team);
+        }
+
+        // All core units are spawned when the world has loaded.
+        NotvaGuard.pendingTestUnits = true;
+    }
+
     @Override
     protected void generate() {
         int cx = width / 2, cy = height / 2;
@@ -209,7 +256,12 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
 
         Schematics.placeLaunchLoadout(cx, cy);
 
-        state.rules.waves = true;
+        // Test sector: everything is ready (big core with all items, a drill on every ore patch, all core units).
+        boolean test = isTest(sector);
+        if (test) buildTestBase(cx, cy);
+
+        state.rules.waves = !test;
+        state.rules.infiniteResources = test;
         state.rules.env = sector.planet.defaultEnv;
         state.rules.waveSpacing = 60f * 60f * 2f;
         // Naval waves only: the enemy attacks with ships.
