@@ -34,7 +34,7 @@ public class LaserDrone extends UnitType {
         itemCapacity = tier == 1 ? 30 : tier == 2 ? 50 : 70;
         health = tier == 1 ? 170f : tier == 2 ? 260f : 380f;
         engineOffset = 6f;
-        hitSize = 8f + (tier - 1) * 1.5f;
+        hitSize = tier == 3 ? 20f : 8f + (tier - 1) * 1.5f;
         alwaysUnlocked = true;
 
         weapons.add(new Weapon("small-basic-weapon") {{
