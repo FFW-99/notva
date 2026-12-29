@@ -32,12 +32,8 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
     static final int mapSize = 800;
     // Half-size of the metal landing pad under the core in sectors without an island (9x9 tiles).
     static final int padRadius = 4;
-    // No islands closer to the map edge than this share of the map size.
-    static final float edgeMargin = 0.25f;
-    // Higher value = fewer islands away from the start island.
-    static final float islandThreshold = 0.75f;
-    // Higher value = fewer seabed ore patches.
-    static final float shoalThreshold = 0.70f;
+    // Distance from the core to the enemy ship spawn, in tiles.
+    static final int spawnOffset = 240;
     // Floor under seabed ore: deep water, the deep-water laser drill can stand on it.
     static final mindustry.world.Block seabedFloor = Blocks.deepwater;
 
@@ -96,27 +92,38 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
         tile.floor = Blocks.deepwater;
     }
 
+    // Fixed layout (no randomness): every sector looks the same. Offsets are in tiles from the map center.
+    // Island circles: {dx, dy, radius}. The first group is the start island, the rest are small fixed islands.
+    static final int[][] startIsland = {{0, 0, 24}, {13, 7, 15}, {-14, -8, 14}, {4, -17, 11}, {-6, 14, 12}};
+    static final int[][] smallIslands = {{95, 40, 14}, {-120, -70, 12}, {60, -140, 15}};
+    // Seabed ore patches: {dx, dy, radius, 0 = nickel / 1 = iron}.
+    static final int[][] seabedOre = {
+        {70, -10, 8, 0}, {-90, 60, 9, 0}, {10, -100, 9, 0}, {160, 110, 10, 0}, {-150, -120, 10, 0},
+        {-60, -70, 7, 1}, {120, -50, 8, 1}, {-30, 110, 8, 1}, {200, -20, 9, 1}, {-200, 60, 9, 1}
+    };
+    // Coal patches on land: {dx, dy, width, height}.
+    static final int[][] coalPatches = {{12, 6, 3, 3}, {-14, -10, 3, 3}, {-6, 3, 2, 2}, {95, 40, 2, 2}, {-120, -70, 2, 2}, {60, -140, 2, 2}};
+
+    static float islandHeight(int[][] circles, int x, int y, int cx, int cy) {
+        float h = -1f;
+        for (int[] c : circles) {
+            float d = Mathf.dst(x, y, cx + c[0], cy + c[1]);
+            h = Math.max(h, (c[2] - d) / c[2]);
+        }
+        return h;
+    }
+
     @Override
     protected void generate() {
         int cx = width / 2, cy = height / 2;
         boolean early = sector.id < earlySectors;
         boolean frozen = isFrozen(sector);
-        float landR = 30f;
-        float zOff = sector.id * 13f;
 
         pass((x, y) -> {
-            // Height above the sea: only early sectors have a rocky island, the rest is open water.
+            // Only early sectors have rocky islands, the rest is open water.
             float h = -1f;
             if (early) {
-                float d = Mathf.dst(x, y, cx, cy);
-                float wobble = (Simplex.noise3d(seed + 1, 3, 0.5, 1.0 / 14.0, x, y, zOff) - 0.5f) * 14f;
-                h = (landR - (d + wobble)) / landR;
-                // Extra islands only away from the map edges.
-                int edge = Math.min(Math.min(x, y), Math.min(width - 1 - x, height - 1 - y));
-                if (edge > Math.min(width, height) * edgeMargin) {
-                    float v = Simplex.noise3d(seed + 2, 6, 0.55, 1.0 / 55.0, x, y, zOff);
-                    h = Math.max(h, (v - islandThreshold) * 3f);
-                }
+                h = Math.max(islandHeight(startIsland, x, y, cx, cy), islandHeight(smallIslands, x, y, cx, cy));
             }
 
             if (h > 0.5f) floor = Blocks.stone;
@@ -126,17 +133,19 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
             else floor = Blocks.deepwater;
 
             // On the islands only sand (the beach floor) and coal are found.
-            if (h > 0.18f && Simplex.noise3d(seed + 6, 3, 0.6, 1.0 / 9.0, x, y, zOff + 90f) > 0.64f) {
-                ore = Blocks.oreCoal;
+            if (h > 0.18f) {
+                for (int[] c : coalPatches) {
+                    if (x >= cx + c[0] && x < cx + c[0] + c[2] && y >= cy + c[1] && y < cy + c[1] + c[3]) ore = Blocks.oreCoal;
+                }
             }
 
-            // Everything else lies on the seabed: nickel and iron on shoals in the open water.
+            // Everything else lies on the seabed: nickel and iron in fixed patches.
             if (floor == Blocks.deepwater) {
-                float s = Simplex.noise3d(seed + 7, 3, 0.55, 1.0 / 22.0, x, y, zOff);
-                if (s > shoalThreshold) {
-                    floor = seabedFloor;
-                    boolean iron = Simplex.noise3d(seed + 8, 2, 0.5, 1.0 / 12.0, x, y, zOff) > 0.62f;
-                    ore = iron ? NotvaBlocks.oreIron : NotvaBlocks.oreNickel;
+                for (int[] c : seabedOre) {
+                    if (Mathf.dst(x, y, cx + c[0], cy + c[1]) <= c[2]) {
+                        floor = seabedFloor;
+                        ore = c[3] == 1 ? NotvaBlocks.oreIron : NotvaBlocks.oreNickel;
+                    }
                 }
             }
 
@@ -147,11 +156,8 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
                 else floor = Blocks.iceSnow;
             }
 
-            // Guaranteed start supplies next to the core: 2 iron tiles and a 2x2 coal patch.
-            if (early) {
-                if ((x == cx + 5 || x == cx + 6) && y == cy + 3) ore = NotvaBlocks.oreIron;
-                if (x >= cx - 6 && x <= cx - 5 && y >= cy + 3 && y <= cy + 4) ore = Blocks.oreCoal;
-            }
+            // Guaranteed start supplies next to the core: 2 iron tiles.
+            if (early && (x == cx + 5 || x == cx + 6) && y == cy + 3) ore = NotvaBlocks.oreIron;
 
             // Sectors without an island: the core stands on a metal pad.
             if (!early && Math.abs(x - cx) <= padRadius && Math.abs(y - cy) <= padRadius) {
@@ -159,8 +165,8 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
                 ore = Blocks.air;
             }
 
-            // Enemy ship spawn on the right side of the map.
-            if (x == width - 24 && y == cy) {
+            // Enemy ship spawn on the right side, inside the playable area.
+            if (x == cx + spawnOffset && y == cy) {
                 floor = frozen ? Blocks.ice : Blocks.deepwater;
                 ore = Blocks.spawn;
             }
