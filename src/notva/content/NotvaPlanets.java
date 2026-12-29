@@ -13,6 +13,7 @@ import mindustry.graphics.g3d.HexMesh;
 import mindustry.graphics.g3d.HexSkyMesh;
 import mindustry.graphics.g3d.MultiMesh;
 import mindustry.graphics.g3d.PlanetParams;
+import mindustry.type.ItemStack;
 import mindustry.type.Planet;
 import mindustry.type.Sector;
 import notva.NotvaMod;
@@ -75,6 +76,7 @@ public class NotvaPlanets {
             ruleSetter = r -> {
                 r.waveTeam = Team.crux;
                 r.placeRangeCheck = false;
+                r.loadout = ItemStack.list(NotvaItems.iron, 200);
             };
         }
         };

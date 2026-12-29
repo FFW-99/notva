@@ -55,8 +55,8 @@ public class NotvaMod extends Mod {
     @Override
     public void loadContent() {
         NotvaItems.load();
-        NotvaBlocks.load();
         NotvaUnits.load();
+        NotvaBlocks.load();
         NotvaPlanets.load();
         NotvaTechTree.load();
     }

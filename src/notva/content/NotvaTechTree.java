@@ -8,7 +8,12 @@ import static mindustry.content.TechTree.*;
 public class NotvaTechTree {
 
     public static void load() {
-        NotvaPlanets.notva.techTree = nodeRoot("notva", Blocks.coreShard, () -> {
+        NotvaPlanets.notva.techTree = nodeRoot("notva", NotvaBlocks.core1, () -> {
+            node(NotvaBlocks.core2, ItemStack.with(NotvaItems.iron, 3000, NotvaItems.nickel, 2000), () -> {
+                node(NotvaBlocks.core3, ItemStack.with(NotvaItems.iron, 6000, NotvaItems.nickel, 4000, NotvaItems.monel, 2000), () -> {
+                });
+            });
+
             // Resources
             node(NotvaItems.iron, () -> {
                 node(NotvaItems.nickel, () -> {

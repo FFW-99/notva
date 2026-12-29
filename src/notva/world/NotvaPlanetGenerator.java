@@ -10,7 +10,9 @@ import mindustry.content.Weathers;
 import mindustry.game.Rules;
 import mindustry.game.Schematics;
 import mindustry.game.Team;
+import arc.struct.Seq;
 import mindustry.type.Item;
+import mindustry.type.ItemStack;
 import mindustry.world.Tile;
 import mindustry.world.blocks.storage.CoreBlock;
 import notva.NotvaGuard;
@@ -180,9 +182,8 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
     void buildTestBase(int cx, int cy) {
         Team team = state.rules.defaultTeam;
 
-        // Big core (nucleus -> tier 3 core unit) full of every item.
+        // The big tier 3 core (tier 3 core unit) is full of every item.
         Tile coreTile = tiles.getn(cx, cy);
-        coreTile.setBlock(Blocks.coreNucleus, team);
         if (coreTile.build instanceof CoreBlock.CoreBuild core) {
             for (Item item : content.items()) core.items.set(item, core.storageCapacity);
         }
@@ -258,8 +259,17 @@ public class NotvaPlanetGenerator extends PlanetGenerator {
 
         Schematics.placeLaunchLoadout(cx, cy);
 
-        // Test sector: everything is ready (big core with all items, a drill on every ore patch, all core units).
+        // Our own core instead of the vanilla shard (the launch items are carried over).
         boolean test = isTest(sector);
+        Tile coreAt = tiles.getn(cx, cy);
+        Seq<ItemStack> launchItems = new Seq<>();
+        if (coreAt.build != null && coreAt.build.items != null) {
+            for (Item item : content.items()) if (coreAt.build.items.get(item) > 0) launchItems.add(new ItemStack(item, coreAt.build.items.get(item)));
+        }
+        coreAt.setBlock(test ? NotvaBlocks.core3 : NotvaBlocks.core1, state.rules.defaultTeam);
+        if (coreAt.build != null) for (ItemStack st : launchItems) coreAt.build.items.add(st.item, st.amount);
+
+        // Test sector: everything is ready (big core with all items, a drill on every ore patch, all core units).
         if (test) buildTestBase(cx, cy);
 
         state.rules.waves = !test;
