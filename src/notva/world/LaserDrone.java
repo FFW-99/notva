@@ -39,15 +39,16 @@ public class LaserDrone extends UnitType {
         hitSize = tier == 3 ? 16f : 8f + (tier - 1) * 1.5f;
         alwaysUnlocked = true;
 
-        weapons.add(new Weapon("small-basic-weapon") {{
+        // Tier 3: no gun sprites, the lasers come out of the tips of the horns. Tiers 1-2: small guns.
+        weapons.add(new Weapon(tier == 3 ? "" : "small-basic-weapon") {{
             reload = tier == 1 ? 38f : tier == 2 ? 30f : 24f;
-            x = 2.75f;
-            y = 1f;
+            x = tier == 3 ? 3.9f : 2.75f;
+            y = tier == 3 ? 7f : 1f;
             top = false;
-            // The laser sound of the Serpulo Eclipse. Tiers 1-2: higher and shorter. Tier 3: lower pitch = rougher.
-            shootSound = Sounds.shootEclipse;
-            soundPitchMin = tier == 1 ? 1.5f : tier == 2 ? 1.3f : 0.7f;
-            soundPitchMax = tier == 1 ? 1.7f : tier == 2 ? 1.45f : 0.85f;
+            // Tiers 1-2: Eclipse laser sound, higher and shorter. Tier 3: the Foreshadow sound, low and rough.
+            shootSound = tier == 3 ? Sounds.shootForeshadow : Sounds.shootEclipse;
+            soundPitchMin = tier == 1 ? 1.5f : tier == 2 ? 1.3f : 1.1f;
+            soundPitchMax = tier == 1 ? 1.7f : tier == 2 ? 1.45f : 1.25f;
 
             bullet = tier == 3 ? eclipseLaser() : smallLaser(tier);
         }});
