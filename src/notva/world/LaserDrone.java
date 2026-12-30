@@ -2,6 +2,15 @@ package notva.world;
 
 import arc.Core;
 import arc.graphics.Color;
+import arc.graphics.g2d.Draw;
+import arc.graphics.g2d.Lines;
+import arc.math.Mathf;
+import arc.util.Time;
+import mindustry.Vars;
+import mindustry.gen.Unit;
+import mindustry.graphics.Drawf;
+import mindustry.graphics.Layer;
+import mindustry.core.Renderer;
 import mindustry.content.Fx;
 import mindustry.entities.bullet.LaserBulletType;
 import mindustry.gen.Sounds;
@@ -80,6 +89,30 @@ public class LaserDrone extends UnitType {
             shootEffect = Fx.shockwave;
             colors = new Color[]{Color.valueOf("ec7458aa"), Color.valueOf("ff9c5a"), Color.white};
         }};
+    }
+
+    /** Thinner mining beam than vanilla (vanilla scale is 0.75). */
+    static final float mineBeamScale = 0.3f;
+
+    @Override
+    public void drawMiningBeam(Unit unit, float px, float py) {
+        if (!unit.mining()) return;
+        float swingScl = 12f, swingMag = Vars.tilesize / 8f;
+        float flashScl = 0.3f;
+
+        float ex = unit.mineTile.worldx() + Mathf.sin(Time.time + 48, swingScl, swingMag);
+        float ey = unit.mineTile.worldy() + Mathf.sin(Time.time + 48, swingScl + 2f, swingMag);
+
+        Draw.z(Layer.flyingUnit + 0.1f);
+        Draw.color(Color.lightGray, Color.white, 1f - flashScl + Mathf.absin(Time.time, 0.5f, flashScl));
+        Draw.alpha(Renderer.unitLaserOpacity);
+        Drawf.laser(mineLaserRegion, mineLaserEndRegion, px, py, ex, ey, mineBeamScale);
+
+        if (unit.isLocal()) {
+            Lines.stroke(1f, Pal.accent);
+            Lines.poly(unit.mineTile.worldx(), unit.mineTile.worldy(), 4, Vars.tilesize / 2f * Mathf.sqrt2, Time.time);
+        }
+        Draw.color();
     }
 
     @Override
