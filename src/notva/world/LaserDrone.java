@@ -92,7 +92,7 @@ public class LaserDrone extends UnitType {
     }
 
     /** Thinner mining beam than vanilla (vanilla scale is 0.75). */
-    static final float mineBeamScale = 0.3f;
+    static final float mineBeamScale = 0.5f;
 
     @Override
     public void drawMiningBeam(Unit unit, float px, float py) {
