@@ -51,7 +51,7 @@ public class LaserDrone extends UnitType {
 
         // Tier 3: no gun sprites, the lasers come out of the tips of the horns. Tiers 1-2: small guns.
         weapons.add(new Weapon(tier == 3 ? "" : "small-basic-weapon") {{
-            reload = tier == 1 ? 20f : tier == 2 ? 30f : 24f;
+            reload = tier == 1 ? 20f : tier == 2 ? 30f : 50f;
             x = tier == 3 ? 3.9f : 2.75f;
             y = tier == 3 ? 7f : 1f;
             top = false;
