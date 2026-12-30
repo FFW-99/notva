@@ -44,23 +44,41 @@ public class LaserDrone extends UnitType {
             x = 2.75f;
             y = 1f;
             top = false;
-            // Laser sounds: lancer for tiers 1-2 (higher pitch = shorter), eclipse for tier 3.
-            // The laser sound of the Serpulo Eclipse; higher pitch on lower tiers makes it shorter.
+            // The laser sound of the Serpulo Eclipse. Tiers 1-2: higher and shorter. Tier 3: lower pitch = rougher.
             shootSound = Sounds.shootEclipse;
-            soundPitchMin = tier == 1 ? 1.5f : tier == 2 ? 1.3f : 1f;
-            soundPitchMax = tier == 1 ? 1.7f : tier == 2 ? 1.45f : 1.1f;
+            soundPitchMin = tier == 1 ? 1.5f : tier == 2 ? 1.3f : 0.7f;
+            soundPitchMax = tier == 1 ? 1.7f : tier == 2 ? 1.45f : 0.85f;
 
-            bullet = new LaserBulletType(tier == 1 ? 18f : tier == 2 ? 28f : 40f) {{
-                length = 110f + (tier - 1) * 25f;
-                width = 9f + (tier - 1) * 2f;
-                colors = new Color[]{Color.valueOf("7fe3ff").a(0.4f), Color.valueOf("7fe3ff"), Color.white};
-                buildingDamageMultiplier = 0.25f;
-                hitEffect = Fx.hitLaserBlast;
-                shootEffect = Fx.shootSmallColor;
-                lightColor = Pal.lancerLaser;
-                healPercent = 0f;
-            }};
+            bullet = tier == 3 ? eclipseLaser() : smallLaser(tier);
         }});
+    }
+
+    static LaserBulletType smallLaser(int tier) {
+        return new LaserBulletType(tier == 1 ? 18f : 28f) {{
+            length = 110f + (tier - 1) * 25f;
+            width = 9f + (tier - 1) * 2f;
+            colors = new Color[]{Color.valueOf("7fe3ff").a(0.4f), Color.valueOf("7fe3ff"), Color.white};
+            buildingDamageMultiplier = 0.25f;
+            hitEffect = Fx.hitLaserBlast;
+            shootEffect = Fx.shootSmallColor;
+            lightColor = Pal.lancerLaser;
+            healPercent = 0f;
+        }};
+    }
+
+    /** The laser of the Serpulo Eclipse (same look and effect), only shorter. */
+    static LaserBulletType eclipseLaser() {
+        return new LaserBulletType() {{
+            damage = 40f;
+            sideAngle = 20f;
+            sideWidth = 1.5f;
+            sideLength = 45f;
+            width = 14f;
+            length = 150f;
+            buildingDamageMultiplier = 0.25f;
+            shootEffect = Fx.shockwave;
+            colors = new Color[]{Color.valueOf("ec7458aa"), Color.valueOf("ff9c5a"), Color.white};
+        }};
     }
 
     @Override
