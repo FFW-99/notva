@@ -45,7 +45,7 @@ public class LaserDrone extends UnitType {
         health = tier == 1 ? 170f : tier == 2 ? 260f : 380f;
         // The bigger the sprite, the farther back and the larger the engine flame.
         engineOffset = tier == 3 ? 8.5f : 6f;
-        engineSize = tier == 3 ? 4f : 2.5f;
+        engineSize = tier == 3 ? 2.2f : 2.5f;
         hitSize = tier == 3 ? 16f : 8f + (tier - 1) * 1.5f;
         alwaysUnlocked = true;
 
