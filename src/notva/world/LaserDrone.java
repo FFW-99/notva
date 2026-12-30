@@ -44,7 +44,10 @@ public class LaserDrone extends UnitType {
             x = 2.75f;
             y = 1f;
             top = false;
-            shootSound = Sounds.shootAlpha;
+            // Laser sounds: lancer for tiers 1-2 (higher pitch = shorter), eclipse for tier 3.
+            shootSound = tier == 3 ? Sounds.shootEclipse : Sounds.shootLancer;
+            soundPitchMin = tier == 1 ? 1.5f : tier == 2 ? 1.3f : 1f;
+            soundPitchMax = tier == 1 ? 1.7f : tier == 2 ? 1.45f : 1.1f;
 
             bullet = new LaserBulletType(tier == 1 ? 18f : tier == 2 ? 28f : 40f) {{
                 length = 110f + (tier - 1) * 25f;
