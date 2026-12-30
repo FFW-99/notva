@@ -12,6 +12,7 @@ import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
 import mindustry.core.Renderer;
 import mindustry.content.Fx;
+import mindustry.entities.bullet.BasicBulletType;
 import mindustry.entities.bullet.LaserBulletType;
 import mindustry.gen.Sounds;
 import mindustry.gen.UnitEntity;
@@ -50,17 +51,35 @@ public class LaserDrone extends UnitType {
 
         // Tier 3: no gun sprites, the lasers come out of the tips of the horns. Tiers 1-2: small guns.
         weapons.add(new Weapon(tier == 3 ? "" : "small-basic-weapon") {{
-            reload = tier == 1 ? 38f : tier == 2 ? 30f : 24f;
+            reload = tier == 1 ? 20f : tier == 2 ? 30f : 24f;
             x = tier == 3 ? 3.9f : 2.75f;
             y = tier == 3 ? 7f : 1f;
             top = false;
             // Tiers 1-2: Eclipse laser sound, higher and shorter. Tier 3: the Foreshadow sound, low and rough.
-            shootSound = tier == 3 ? Sounds.shootForeshadow : Sounds.shootEclipse;
-            soundPitchMin = tier == 1 ? 1.5f : tier == 2 ? 1.3f : 1.1f;
-            soundPitchMax = tier == 1 ? 1.7f : tier == 2 ? 1.45f : 1.25f;
+            shootSound = tier == 3 ? Sounds.shootForeshadow : tier == 1 ? Sounds.shootAlpha : Sounds.shootEclipse;
+            soundPitchMin = tier == 1 ? 1f : tier == 2 ? 1.3f : 1.1f;
+            soundPitchMax = tier == 1 ? 1.15f : tier == 2 ? 1.45f : 1.25f;
 
-            bullet = tier == 3 ? eclipseLaser() : smallLaser(tier);
+            bullet = tier == 1 ? energyBolt() : tier == 2 ? smallLaser(tier) : eclipseLaser();
         }});
+    }
+
+    /** Tier 1 shot: a clump of energy with a blue trail (not a beam). */
+    static BasicBulletType energyBolt() {
+        return new BasicBulletType(5f, 16f) {{
+            width = 7f;
+            height = 10f;
+            lifetime = 32f;
+            backColor = Color.valueOf("7fe3ff");
+            frontColor = Color.white;
+            trailColor = Color.valueOf("7fe3ff");
+            trailLength = 9;
+            trailWidth = 1.8f;
+            buildingDamageMultiplier = 0.25f;
+            shootEffect = Fx.shootSmallColor;
+            hitEffect = Fx.hitLaserBlast;
+            despawnEffect = Fx.hitLaserBlast;
+        }};
     }
 
     static LaserBulletType smallLaser(int tier) {
