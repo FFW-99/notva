@@ -34,9 +34,9 @@ public class LaserDrone extends UnitType {
         itemCapacity = tier == 1 ? 30 : tier == 2 ? 50 : 70;
         health = tier == 1 ? 170f : tier == 2 ? 260f : 380f;
         // The bigger the sprite, the farther back and the larger the engine flame.
-        engineOffset = tier == 3 ? 11f : 6f;
-        engineSize = tier == 3 ? 5f : 2.5f;
-        hitSize = tier == 3 ? 28f : 8f + (tier - 1) * 1.5f;
+        engineOffset = tier == 3 ? 8.5f : 6f;
+        engineSize = tier == 3 ? 4f : 2.5f;
+        hitSize = tier == 3 ? 16f : 8f + (tier - 1) * 1.5f;
         alwaysUnlocked = true;
 
         weapons.add(new Weapon("small-basic-weapon") {{
@@ -45,7 +45,8 @@ public class LaserDrone extends UnitType {
             y = 1f;
             top = false;
             // Laser sounds: lancer for tiers 1-2 (higher pitch = shorter), eclipse for tier 3.
-            shootSound = tier == 3 ? Sounds.shootEclipse : Sounds.shootLancer;
+            // The laser sound of the Serpulo Eclipse; higher pitch on lower tiers makes it shorter.
+            shootSound = Sounds.shootEclipse;
             soundPitchMin = tier == 1 ? 1.5f : tier == 2 ? 1.3f : 1f;
             soundPitchMax = tier == 1 ? 1.7f : tier == 2 ? 1.45f : 1.1f;
 
